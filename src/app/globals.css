@@ -1,0 +1,179 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root, .dark {
+  color-scheme: dark;
+  /* Fondo principal: Gris pizarra muy oscuro casi negro */
+  --background: #0B0E14;
+  /* Fondo secundario para paneles/tarjetas (Glassmorphism base) */
+  --surface: rgba(15, 23, 42, 0.7);
+  --surface-border: rgba(51, 65, 85, 0.5);
+  --surface-hover: rgba(30, 41, 59, 0.7);
+  /* Texto principal */
+  --foreground: #E2E8F0;
+  /* Texto secundario */
+  --foreground-muted: #94A3B8;
+  /* Acentos de IA / Futuristas */
+  --primary: #3B82F6; /* Azul brillante */
+  --primary-glow: rgba(59, 130, 246, 0.5);
+  --accent: #8B5CF6; /* Púrpura futurista */
+  --accent-glow: rgba(139, 92, 246, 0.5);
+}
+
+.light {
+  color-scheme: light;
+  /* Fondo principal claro */
+  --background: #F8FAFC;
+  --surface: rgba(255, 255, 255, 0.85);
+  --surface-border: rgba(226, 232, 240, 0.9);
+  --surface-hover: rgba(241, 245, 249, 0.95);
+  --foreground: #0F172A;
+  --foreground-muted: #475569;
+  --primary: #2563EB;
+  --primary-glow: rgba(37, 99, 235, 0.3);
+  --accent: #7C3AED;
+  --accent-glow: rgba(124, 58, 237, 0.3);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-border: var(--surface-border);
+  --color-surface-hover: var(--surface-hover);
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), sans-serif;
+  /* Efecto de fondo sutil tipo malla o gradiente oscuro */
+  background-image: radial-gradient(circle at top right, rgba(59, 130, 246, 0.1), transparent 400px),
+                    radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.1), transparent 400px);
+  background-attachment: fixed;
+}
+
+/* Utilidades para Glassmorphism */
+.glass-panel {
+  background: var(--surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.text-gradient {
+  background: linear-gradient(to right, var(--primary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+  transition: background 0.2s ease;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.25) rgba(15, 23, 42, 0.4);
+}
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+  *, *::before, *::after {
+    box-sizing: border-box !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  html,
+  body {
+    width: 72mm !important;
+    max-width: 72mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
+    zoom: 1 !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+  }
+  header,
+  nav,
+  aside,
+  .no-print {
+    display: none !important;
+  }
+  
+  /* Contenedores de impresión térmica ajustados exactamente al ancho imprimible de 72mm */
+  .print-ticket,
+  #print-root,
+  #print-root-factura,
+  #print-root-poliza,
+  #print-root-tarjeta,
+  #print-root-cuenta,
+  #print-receipt,
+  #print-orden-taller,
+  #print-orden-historial,
+  #print-reporte-caja,
+  #print-recibo-prestamo {
+    width: 72mm !important;
+    max-width: 72mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    zoom: 1 !important;
+    transform: none !important;
+  }
+
+  .ticket-container,
+  .tarjeta-receipt-container,
+  .cuenta-receipt-container {
+    width: 72mm !important;
+    max-width: 72mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    zoom: 1 !important;
+    transform: none !important;
+  }
+
+  /* Etiquetas / Stickers (50x25mm) - Aislamiento estricto */
+  .print-label {
+    width: 50mm !important;
+    height: 25mm !important;
+    max-width: 50mm !important;
+    max-height: 25mm !important;
+    box-sizing: border-box !important;
+    zoom: 1 !important;
+    transform: none !important;
+    overflow: hidden !important;
+  }
+
+  #print-root {
+    position: static !important;
+    background: white;
+  }
+}
+

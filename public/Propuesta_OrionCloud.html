@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Propuesta OrionCloud</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #1f2937;
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px;
+            background-color: #f3f4f6;
+        }
+
+        .document-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 60px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            color: #2563eb;
+            letter-spacing: -1px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h1 { font-size: 24px; color: #111827; margin-top: 30px; border-left: 4px solid #2563eb; padding-left: 10px; }
+        h2 { font-size: 20px; color: #374151; margin-top: 25px; }
+        
+        p { margin-bottom: 15px; }
+        
+        .highlight-box {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .highlight-box h3 {
+            margin: 0 0 10px 0;
+            color: #1d4ed8;
+            font-size: 16px;
+        }
+
+        .alert-box {
+            background-color: #fef2f2;
+            border: 1px solid #fca5a5;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            color: #991b1b;
+        }
+
+        ul { margin-bottom: 20px; padding-left: 20px; }
+        li { margin-bottom: 8px; }
+        strong { color: #111827; }
+
+        @media print {
+            body { background: #fff; padding: 0; }
+            .document-container { box-shadow: none; max-width: 100%; padding: 0; }
+            .no-print { display: none; }
+        }
+
+        .print-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: #2563eb;
+            color: white;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 30px;
+            transition: background 0.3s;
+        }
+        .print-btn:hover { background: #1d4ed8; }
+    </style>
+</head>
+<body>
+
+    <button class="print-btn no-print" onclick="window.print()">📥 Haz clic aquí para Guardar como PDF</button>
+
+    <div class="document-container">
+        <div class="header">
+            <div class="logo">ORIONCLOUD</div>
+            <div class="subtitle">Propuesta de Infraestructura y Negocio</div>
+        </div>
+
+        <h1>1. Contexto y La Gran Oportunidad</h1>
+        <p>Actualmente, la mayoría de los programadores y empresas en nuestra ciudad ofrecen software tradicional: se instala en una computadora física dentro del negocio del cliente. Si esa computadora se arruina, le entra un virus, o se va la luz, el negocio del cliente se detiene y pueden perder años de información (inventarios, finanzas, cuentas por cobrar).</p>
+        
+        <p><strong>Nuestra Propuesta (La Ventaja Competitiva):</strong><br>
+        Vamos a ser los primeros en la ciudad en ofrecer software verdaderamente de nivel empresarial con <strong>"Garantía de Cero Pérdida de Datos"</strong> y <strong>"100% de Disponibilidad"</strong>.</p>
+        
+        <div class="highlight-box">
+            <h3>El Modelo de Negocio (El Trato con SairTech)</h3>
+            <ul>
+                <li>OrionSys le entregará el sistema SairTech OS "gratis" al jefe.</li>
+                <li>A cambio, SairTech pagará la factura mensual del servidor en la nube (Aprox. $35/mes).</li>
+                <li><strong>La genialidad:</strong> OrionSys utilizará ese mismo servidor (cuya factura ya está cubierta) para alojar a <strong>múltiples clientes nuevos</strong>.</li>
+                <li>A cada cliente nuevo se le cobrará una mensualidad de mantenimiento. Todo ese ingreso será pura ganancia para OrionSys, ya que la infraestructura de operaciones estará cubierta por el acuerdo inicial.</li>
+            </ul>
+        </div>
+
+        <h1>2. Herramientas Recomendadas (El Stack Tecnológico)</h1>
+        <p>Para lograr esto sin que los costos se salgan de control conforme agreguemos más clientes, necesitamos una arquitectura específica. No podemos usar bases de datos individuales en la nube porque nos cobrarían por cada cliente. Usaremos el modelo de <strong>"Costo Fijo"</strong>.</p>
+
+        <h2>A. Aplicaciones Web y Frontend</h2>
+        <p><strong>Plataforma: Vercel (Plan Pro - $20/mes)</strong><br>
+        Es la mejor plataforma del mundo para sistemas hechos en Next.js. El plan de $20 permite alojar docenas de sistemas diferentes (para distintos clientes) bajo la misma cuenta sin cobrar extra. Es ultra rápido y se actualiza automáticamente.</p>
+
+        <h2>B. Servidor de Bases de Datos (El Corazón de OrionCloud)</h2>
+        <p><strong>Plataforma: VPS en DigitalOcean o Hetzner ($15 a $20/mes)</strong><br>
+        En lugar de pagarle a Microsoft por cada base de datos, alquilaremos una "Computadora Virtual" entera en la nube con Windows Server o Ubuntu. Adentro instalaremos <strong>SQL Server Express (gratis)</strong>. En un solo servidor de $20, podemos crear la base de datos de SairTech y las de otros 10 clientes. <strong>Costo fijo infinito.</strong></p>
+
+        <h2>C. Dominio y Seguridad Perimetral</h2>
+        <p><strong>Plataforma: Cloudflare (Gratis)</strong><br>
+        Enmascara la IP real de nuestro VPS para que nadie pueda hackear las bases de datos. Provee los certificados SSL (candados verdes) para que la impresión directa a través de QZ Tray funcione perfectamente en cualquier sucursal.</p>
+
+        <h1>3. Plan de Implementación (Paso a Paso)</h1>
+        
+        <h2>Fase 1: El Plan Piloto (SairTech OS)</h2>
+        <ul>
+            <li><strong>Adquirir Infraestructura:</strong> Contratar la cuenta de Vercel Pro y el servidor VPS.</li>
+            <li><strong>Configurar el VPS:</strong> Instalar SQL Server, abrir el puerto seguro solo para Vercel, y fortificar el servidor.</li>
+            <li><strong>Migrar SairTech:</strong> Subir la base de datos local actual al nuevo VPS.</li>
+            <li><strong>Despliegue:</strong> Conectar GitHub con Vercel. Configurar el dominio (ej. <code>sistema.sairtech.com</code>).</li>
+        </ul>
+
+        <h2>Fase 2: Expansión y Ventas (SaaS)</h2>
+        <ul>
+            <li><strong>Separación de Código:</strong> Estandarizar el código del POS para poder clonarlo para nuevos clientes sin mezclar datos.</li>
+            <li><strong>Ofrecer el Servicio:</strong> Empezar a vender el sistema a otros negocios locales como un servicio en la nube (SaaS).</li>
+            <li><strong>Mensualidad:</strong> Cobrar tarifa mensual por uso, almacenamiento y soporte. <strong>100% Ganancia Neta.</strong></li>
+        </ul>
+
+        <div class="alert-box">
+            <strong>Consideración final:</strong><br>
+            Necesitamos acordar a nombre de quién estarán las cuentas de Vercel y del servidor, idealmente a nombre de OrionSys, emitiéndole una factura o recibo mensual a SairTech por "Mantenimiento y Hosting en Nube".
+        </div>
+    </div>
+
+</body>
+</html>

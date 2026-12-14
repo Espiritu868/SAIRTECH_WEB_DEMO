@@ -1,0 +1,668 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model Tiendas {
+  IdTienda              Int     @id @default(autoincrement())
+  Nombre                String  @db.NVarChar(100)
+  nombre_etiqueta       String? @db.NVarChar(50)
+  Direccion             String? @db.NVarChar(255)
+  Telefono              String? @db.NVarChar(20)
+  Estado                String? @default("Activo") @db.NVarChar(20)
+  propietario           String? @db.NVarChar(150)
+  rtn                   String? @db.NVarChar(50)
+  telefono_secundario   String? @db.NVarChar(20)
+  correo_electronico    String? @db.NVarChar(100)
+  facebook              String? @db.NVarChar(150)
+  instagram             String? @db.NVarChar(150)
+  tiktok                String? @db.NVarChar(150)
+  politicas_garantia    String? @db.NVarChar(Max)
+  mensaje_ticket_pos    String? @db.NVarChar(Max)
+  mensaje_ticket_taller String? @db.NVarChar(Max)
+  mensaje_ticket_abono  String? @db.NVarChar(Max)
+
+  UsuariosTiendas       UsuariosTiendas[]
+  Dispositivos_POS      Dispositivos_POS[]
+  Ubicaciones           Ubicaciones[]
+  InventarioTiendas     InventarioTiendas[]
+  Inventario_Knijico    Inventario_Knijico[]
+  Kardex                Kardex[]
+  Equipos_Registrados   Equipos_Registrados[]
+  Ordenes_Reparacion    Ordenes_Reparacion[]
+  Ventas                Ventas[]
+  Despieces             Despieces[]
+  Lotes_Knijico         Lotes_Knijico[]
+  Cajas                 Cajas[]
+  Prestamos             Prestamos[]
+  Inventario_Defectuoso Inventario_Defectuoso[]
+  TrasladosOrigen       Traslados[]             @relation("TrasladosOrigen")
+  TrasladosDestino      Traslados[]             @relation("TrasladosDestino")
+  InventarioVariantes   InventarioVariantes[]
+  Cuentas_Clientes      Cuentas_Clientes[]
+  Auditorias_Lotes      Auditorias_Lotes[]
+}
+
+model Usuarios {
+  id_usuario    Int     @id @default(autoincrement())
+  usuario       String  @unique @db.NVarChar(50)
+  password_hash String  @db.NVarChar(255)
+  pin           String? @db.NVarChar(10)
+  rol           String? @default("Tecnico") @db.NVarChar(20)
+  estado        String? @default("Activo") @db.NVarChar(20)
+  permisos      String? @default("{}") @db.NVarChar(Max)
+
+  UsuariosTiendas       UsuariosTiendas[]
+  Kardex                Kardex[]
+  Ordenes_Reparacion    Ordenes_Reparacion[]    @relation("UsuarioEntrega")
+  OrdenesRecibidas      Ordenes_Reparacion[]    @relation("UsuarioRecibe")
+  Ventas                Ventas[]
+  CajasAbiertas         Cajas[]                 @relation("UsuarioAbre")
+  CajasCerradas         Cajas[]                 @relation("UsuarioCierra")
+  Movimientos_Caja      Movimientos_Caja[]
+  PrestamosDeudor       Prestamos[]             @relation("PrestamoDeudor")
+  PrestamosRegistra     Prestamos[]             @relation("PrestamoRegistra")
+  AbonosRegistra        Abonos_Prestamo[]       @relation("AbonoRegistra")
+  Reclamos              Reclamos_Garantia[]
+  Inventario_Defectuoso Inventario_Defectuoso[]
+  TrasladosEmitidos     Traslados[]             @relation("TrasladosUsuario")
+  Cuentas_Creadas       Cuentas_Clientes[]      @relation("UsuarioCreaCuenta")
+  Auditorias_Lotes      Auditorias_Lotes[]      @relation("UsuarioAuditoria")
+  Auditorias_Revertidas Auditorias_Lotes[]      @relation("UsuarioReversion")
+}
+
+model UsuariosTiendas {
+  IdUsuario Int
+  IdTienda  Int
+
+  Usuario Usuarios @relation(fields: [IdUsuario], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+  Tienda  Tiendas  @relation(fields: [IdTienda], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([IdUsuario, IdTienda])
+}
+
+model Categorias_Productos {
+  id_categoria            Int      @id @default(autoincrement())
+  nombre_categoria        String   @db.NVarChar(50)
+  descripcion             String?  @db.NVarChar(150)
+  dias_garantia           Int?     @default(0)
+  aplica_regalia          Boolean? @default(false)
+  es_regalia              Boolean? @default(false)
+  solicitar_identificador Boolean? @default(false)
+  politicas_garantia      String?  @db.NVarChar(Max)
+
+  Productos Productos[]
+}
+
+model Dispositivos_POS {
+  id_dispositivo Int      @id @default(autoincrement())
+  uuid           String   @unique @db.NVarChar(255)
+  nombre         String   @db.NVarChar(150)
+  IdTienda       Int
+  fecha_registro DateTime @default(now())
+  estado         String?  @default("Activo") @db.NVarChar(20)
+
+  Tienda Tiendas @relation(fields: [IdTienda], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model Tipos_Equipo {
+  id_tipo     Int    @id @default(autoincrement())
+  nombre_tipo String @db.NVarChar(50)
+
+  Marcas              Marcas[]
+  Equipos_Registrados Equipos_Registrados[]
+}
+
+model Marcas {
+  id_marca     Int    @id @default(autoincrement())
+  nombre_marca String @db.NVarChar(50)
+  id_tipo      Int?
+
+  Tipo                Tipos_Equipo?         @relation(fields: [id_tipo], references: [id_tipo], onDelete: NoAction, onUpdate: NoAction)
+  Equipos_Registrados Equipos_Registrados[]
+}
+
+model Proveedores {
+  id_proveedor    Int     @id @default(autoincrement())
+  empresa         String  @db.NVarChar(150)
+  nombre_contacto String? @db.NVarChar(100)
+  telefono        String? @db.NVarChar(20)
+  direccion       String? @db.NVarChar(Max)
+  tipo_repuestos  String? @db.NVarChar(150)
+  estado          String? @default("Activo") @db.NVarChar(20)
+
+  Productos Productos[]
+}
+
+model Clientes {
+  id_cliente       Int     @id @default(autoincrement())
+  numero_identidad String? @unique @db.NVarChar(20)
+  nombre           String  @db.NVarChar(75)
+  apellido         String  @db.NVarChar(75)
+  telefono         String? @db.NVarChar(20)
+  correo           String? @db.NVarChar(100)
+  estado           String? @default("Activo") @db.NVarChar(20)
+
+  Equipos_Registrados Equipos_Registrados[]
+  Ventas              Ventas[]
+  Prestamos           Prestamos[]
+  Cuentas_Clientes    Cuentas_Clientes[]
+}
+
+model Productos {
+  id_producto           Int      @id @default(autoincrement())
+  codigo_barras         String?  @unique @db.NVarChar(50)
+  nombre_producto       String   @db.NVarChar(100)
+  id_categoria          Int
+  precio_compra         Decimal  @default(0.00) @db.Decimal(10, 2)
+  precio_venta          Decimal  @default(0.00) @db.Decimal(10, 2)
+  aplica_precio_tecnico Boolean? @default(false)
+  precio_tecnico        Decimal? @default(0.00) @db.Decimal(10, 2)
+  id_proveedor          Int?
+  eliminado             Boolean? @default(false)
+  es_servicio           Boolean? @default(false)
+  es_regalia            Boolean? @default(false)
+  es_variable           Boolean? @default(false)
+
+  imagen_1 String? @db.NVarChar(Max)
+  imagen_2 String? @db.NVarChar(Max)
+  imagen_3 String? @db.NVarChar(Max)
+  imagen_4 String? @db.NVarChar(Max)
+
+  Categoria Categorias_Productos @relation(fields: [id_categoria], references: [id_categoria], onDelete: NoAction, onUpdate: NoAction)
+  Proveedor Proveedores?         @relation(fields: [id_proveedor], references: [id_proveedor], onDelete: NoAction, onUpdate: NoAction)
+
+  InventarioTiendas     InventarioTiendas[]
+  Kardex                Kardex[]
+  Detalles_Venta        Detalles_Venta[]
+  Inventario_Defectuoso Inventario_Defectuoso[]
+  Traslados_Detalle     Traslados_Detalle[]
+  Variantes             ProductoVariantes[]
+  Auditorias_Detalles   Auditorias_Detalles[]
+}
+
+model Ubicaciones {
+  id_ubicacion     Int    @id @default(autoincrement())
+  IdTienda         Int
+  nombre_ubicacion String @db.NVarChar(100)
+
+  Tienda            Tiendas             @relation(fields: [IdTienda], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+  InventarioTiendas InventarioTiendas[]
+
+  @@unique([IdTienda, nombre_ubicacion])
+}
+
+model InventarioTiendas {
+  IdInventario  Int      @id @default(autoincrement())
+  IdTienda      Int
+  id_producto   Int
+  stock         Int      @default(0)
+  stock_minimo  Int      @default(5)
+  id_ubicacion  Int?
+  precio_compra Decimal? @default(0.00) @db.Decimal(10, 2)
+  precio_venta  Decimal? @default(0.00) @db.Decimal(10, 2)
+  eliminado     Boolean? @default(false)
+
+  Tienda    Tiendas      @relation(fields: [IdTienda], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+  Producto  Productos    @relation(fields: [id_producto], references: [id_producto], onDelete: NoAction, onUpdate: NoAction)
+  Ubicacion Ubicaciones? @relation(fields: [id_ubicacion], references: [id_ubicacion], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([IdTienda, id_producto])
+}
+
+model Kardex {
+  id_kardex              Int       @id @default(autoincrement())
+  IdTienda               Int
+  id_producto            Int?
+  id_variante            Int?
+  id_pantalla            Int?
+  id_usuario             Int
+  fecha_movimiento       DateTime? @default(now())
+  tipo_movimiento        String    @db.NVarChar(50)
+  cantidad               Int
+  stock_restante_despues Int
+  referencia             String?   @db.NVarChar(255)
+
+  Tienda   Tiendas            @relation(fields: [IdTienda], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+  Producto Productos?         @relation(fields: [id_producto], references: [id_producto], onDelete: NoAction, onUpdate: NoAction)
+  Variante ProductoVariantes? @relation(fields: [id_variante], references: [id_variante], onDelete: NoAction, onUpdate: NoAction)
+  Pantalla Pantallas_Knijico? @relation(fields: [id_pantalla], references: [id_pantalla], onDelete: NoAction, onUpdate: NoAction)
+  Usuario  Usuarios           @relation(fields: [id_usuario], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model Equipos_Registrados {
+  id_equipo  Int     @id @default(autoincrement())
+  IdTienda   Int
+  id_cliente Int
+  id_tipo    Int
+  id_marca   Int
+  modelo     String  @db.NVarChar(100)
+  imei_serie String? @db.NVarChar(100)
+
+  Tienda             Tiendas              @relation(fields: [IdTienda], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+  Cliente            Clientes             @relation(fields: [id_cliente], references: [id_cliente], onDelete: NoAction, onUpdate: NoAction)
+  Tipo               Tipos_Equipo         @relation(fields: [id_tipo], references: [id_tipo], onDelete: NoAction, onUpdate: NoAction)
+  Marca              Marcas               @relation(fields: [id_marca], references: [id_marca], onDelete: NoAction, onUpdate: NoAction)
+  Ordenes_Reparacion Ordenes_Reparacion[]
+}
+
+model Ordenes_Reparacion {
+  id_orden              Int       @id @default(autoincrement())
+  IdTienda              Int
+  id_equipo             Int
+  fecha_ingreso         DateTime? @default(now())
+  problema_reportado    String    @db.NVarChar(Max)
+  trabajo_realizado     String?   @db.NVarChar(Max)
+  costo                 Decimal   @default(0.00) @db.Decimal(10, 2)
+  estado                String?   @db.NVarChar(50)
+  id_usuario_recibe     Int?
+  id_usuario_entrega    Int?
+  seguridad_dispositivo String?   @default("Sin Clave") @db.NVarChar(50)
+  fecha_entrega         DateTime?
+  eliminado             Boolean?  @default(false)
+
+  Tienda        Tiendas             @relation(fields: [IdTienda], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+  Equipo        Equipos_Registrados @relation(fields: [id_equipo], references: [id_equipo], onDelete: NoAction, onUpdate: NoAction)
+  Usuario       Usuarios?           @relation("UsuarioEntrega", fields: [id_usuario_entrega], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+  UsuarioRecibe Usuarios?           @relation("UsuarioRecibe", fields: [id_usuario_recibe], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+  Ventas        Ventas[]
+}
+
+model Ventas {
+  id_venta         Int       @id @default(autoincrement())
+  IdTienda         Int
+  fecha_venta      DateTime? @default(now())
+  id_cliente       Int?
+  id_usuario       Int
+  id_orden         Int?
+  id_caja          Int?
+  total            Decimal   @default(0.00) @db.Decimal(10, 2)
+  metodo_pago      String?   @default("Efectivo") @db.NVarChar(50)
+  estado           String?   @default("Completada") @db.NVarChar(50)
+  motivo_anulacion String?   @db.NVarChar(Max)
+  fecha_anulacion  DateTime?
+  id_usuario_anula Int?
+
+  Tienda         Tiendas             @relation(fields: [IdTienda], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+  Cliente        Clientes?           @relation(fields: [id_cliente], references: [id_cliente], onDelete: NoAction, onUpdate: NoAction)
+  Usuario        Usuarios            @relation(fields: [id_usuario], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+  Orden          Ordenes_Reparacion? @relation(fields: [id_orden], references: [id_orden], onDelete: NoAction, onUpdate: NoAction)
+  Caja           Cajas?              @relation(fields: [id_caja], references: [id_caja], onDelete: NoAction, onUpdate: NoAction)
+  Detalles_Venta Detalles_Venta[]
+  Prestamos      Prestamos[]
+}
+
+model Detalles_Venta {
+  id_detalle      Int      @id @default(autoincrement())
+  id_venta        Int
+  id_producto     Int?
+  id_variante     Int?
+  descripcion     String   @db.NVarChar(150)
+  cantidad        Int      @default(1)
+  precio_unitario Decimal  @db.Decimal(10, 2)
+  costo_unitario  Decimal? @default(0.00) @db.Decimal(10, 2)
+  subtotal        Decimal  @db.Decimal(10, 2)
+  imei            String?  @default("") @db.NVarChar(50)
+  dias_garantia   Int?     @default(0)
+  id_pantalla_knijico Int?
+
+  Venta            Ventas              @relation(fields: [id_venta], references: [id_venta], onDelete: NoAction, onUpdate: NoAction)
+  Producto         Productos?          @relation(fields: [id_producto], references: [id_producto], onDelete: NoAction, onUpdate: NoAction)
+  Variante         ProductoVariantes?  @relation(fields: [id_variante], references: [id_variante], onDelete: NoAction, onUpdate: NoAction)
+  Pantalla_Knijico Pantallas_Knijico?  @relation(fields: [id_pantalla_knijico], references: [id_pantalla], onDelete: NoAction, onUpdate: NoAction)
+  Reclamos         Reclamos_Garantia[]
+}
+
+model Reclamos_Garantia {
+  id_reclamo       Int       @id @default(autoincrement())
+  id_detalle_venta Int
+  fecha_reclamo    DateTime? @default(now())
+  id_usuario       Int
+  estado           String?   @default("En Revisión") @db.NVarChar(50)
+  notas_tecnico    String?   @db.NVarChar(Max)
+  resolucion       String?   @db.NVarChar(Max)
+
+  Detalle Detalles_Venta @relation(fields: [id_detalle_venta], references: [id_detalle], onDelete: NoAction, onUpdate: NoAction)
+  Usuario Usuarios       @relation(fields: [id_usuario], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model Despieces {
+  id_despiece        Int     @id @default(autoincrement())
+  IdTienda           Int
+  modelo_dispositivo String  @db.NVarChar(100)
+  placa_base         String? @db.NVarChar(50)
+  pantalla_lcd       String? @db.NVarChar(50)
+  bateria            String? @db.NVarChar(50)
+  marco_chasis       String? @db.NVarChar(50)
+  modulo_carga       String? @db.NVarChar(50)
+  camaras            String? @db.NVarChar(50)
+  comentarios        String? @db.NVarChar(Max)
+  ruta_img1          String? @db.NVarChar(255)
+  ruta_img2          String? @db.NVarChar(255)
+  ruta_img3          String? @db.NVarChar(255)
+
+  Tienda Tiendas @relation(fields: [IdTienda], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model Lotes_Knijico {
+  id_lote       Int       @id @default(autoincrement())
+  IdTienda      Int?
+  nombre_lote   String    @db.NVarChar(100)
+  fecha_ingreso DateTime? @default(now())
+  estado        String?   @default("Activo") @db.NVarChar(20)
+
+  Tienda    Tiendas?            @relation(fields: [IdTienda], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+  Pantallas Pantallas_Knijico[]
+}
+
+model Pantallas_Knijico {
+  id_pantalla    Int     @id @default(autoincrement())
+  id_lote        Int
+  modelo_equipo  String  @db.NVarChar(150)
+  precio_compra  Decimal @db.Decimal(10, 2)
+  precio_cliente Decimal @db.Decimal(10, 2)
+  precio_tecnico Decimal @db.Decimal(10, 2)
+  codigo_barras  String?  @db.NVarChar(50)
+  eliminado      Boolean? @default(false)
+  id_modelo_base Int?
+
+  ModeloBase        Modelos_Knijico?     @relation(fields: [id_modelo_base], references: [id_modelo_base], onDelete: SetNull, onUpdate: NoAction)
+  Lote              Lotes_Knijico        @relation(fields: [id_lote], references: [id_lote], onDelete: NoAction, onUpdate: NoAction)
+  Traslados_Detalle Traslados_Detalle[]
+  Inventarios       Inventario_Knijico[]
+  Detalles_Venta    Detalles_Venta[]
+  Kardex            Kardex[]
+  Log_Errores       Log_Errores[]
+}
+
+model Inventario_Knijico {
+  id_inventario Int @id @default(autoincrement())
+  IdTienda      Int
+  id_pantalla   Int
+  stock         Int @default(0)
+  numero_caja   Int @default(1)
+
+  Tienda   Tiendas           @relation(fields: [IdTienda], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+  Pantalla Pantallas_Knijico @relation(fields: [id_pantalla], references: [id_pantalla], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([IdTienda, id_pantalla])
+}
+
+model Log_Errores {
+  id_error                     Int                @id @default(autoincrement())
+  fecha                        DateTime?          @default(now())
+  modulo                       String?            @db.NVarChar(100)
+  mensaje_corto                String?            @db.NVarChar(255)
+  detalle_tecnico              String?            @db.NVarChar(Max)
+  Pantallas_Knijico            Pantallas_Knijico? @relation(fields: [pantallas_KnijicoId_pantalla], references: [id_pantalla])
+  pantallas_KnijicoId_pantalla Int?
+}
+
+model Configuracion_Empresa {
+  id_configuracion Int     @id @default(autoincrement())
+  nombre_empresa   String  @db.NVarChar(150)
+  nombre_etiqueta  String? @db.NVarChar(50)
+  rtn              String? @db.NVarChar(50)
+  telefono         String? @db.NVarChar(20)
+  direccion        String? @db.NVarChar(Max)
+  logo_base64      String? @db.NVarChar(Max)
+}
+
+model Temp_Session_Images {
+  id_session    String   @id @db.NVarChar(100)
+  imagen_base64 String   @db.NVarChar(Max)
+  created_at    DateTime @default(now())
+}
+
+model Cajas {
+  id_caja           Int       @id @default(autoincrement())
+  IdTienda          Int
+  id_usuario_abre   Int
+  id_usuario_cierra Int?
+  fecha_apertura    DateTime  @default(now())
+  fecha_cierre      DateTime?
+  monto_inicial     Decimal   @db.Decimal(10, 2)
+  monto_cierre_calc Decimal?  @db.Decimal(10, 2)
+  monto_cierre_real Decimal?  @db.Decimal(10, 2)
+  diferencia        Decimal?  @db.Decimal(10, 2)
+  estado            String    @default("Abierta") @db.NVarChar(20) // Abierta, Cerrada
+
+  Tienda        Tiendas   @relation(fields: [IdTienda], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+  UsuarioAbre   Usuarios  @relation("UsuarioAbre", fields: [id_usuario_abre], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+  UsuarioCierra Usuarios? @relation("UsuarioCierra", fields: [id_usuario_cierra], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+
+  Movimientos Movimientos_Caja[]
+  Ventas      Ventas[]
+}
+
+model Movimientos_Caja {
+  id_movimiento Int      @id @default(autoincrement())
+  id_caja       Int
+  fecha         DateTime @default(now())
+  tipo          String   @db.NVarChar(20) // INGRESO, EGRESO
+  concepto      String   @db.NVarChar(255)
+  monto         Decimal  @db.Decimal(10, 2)
+  id_usuario    Int
+
+  Caja    Cajas    @relation(fields: [id_caja], references: [id_caja], onDelete: NoAction, onUpdate: NoAction)
+  Usuario Usuarios @relation(fields: [id_usuario], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model Prestamos {
+  id_prestamo         Int       @id @default(autoincrement())
+  IdTienda            Int
+  id_usuario_deudor   Int? // Si se fía a un técnico (Usuario)
+  id_cliente          Int? // Si se fía a un cliente externo
+  id_venta            Int?
+  concepto            String    @db.NVarChar(255)
+  total               Decimal   @db.Decimal(10, 2)
+  saldo_pendiente     Decimal   @db.Decimal(10, 2)
+  estado              String    @default("Pendiente") @db.NVarChar(20) // Pendiente, Pagado
+  fecha_creacion      DateTime  @default(now())
+  fecha_pagado        DateTime?
+  id_usuario_registra Int // Usuario que autorizó/registró el préstamo
+
+  Tienda          Tiendas   @relation(fields: [IdTienda], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+  UsuarioDeudor   Usuarios? @relation("PrestamoDeudor", fields: [id_usuario_deudor], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+  Cliente         Clientes? @relation(fields: [id_cliente], references: [id_cliente], onDelete: NoAction, onUpdate: NoAction)
+  Venta           Ventas?   @relation(fields: [id_venta], references: [id_venta], onDelete: NoAction, onUpdate: NoAction)
+  UsuarioRegistra Usuarios  @relation("PrestamoRegistra", fields: [id_usuario_registra], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+
+  Abonos Abonos_Prestamo[]
+}
+
+model Abonos_Prestamo {
+  id_abono            Int      @id @default(autoincrement())
+  id_prestamo         Int
+  monto               Decimal  @db.Decimal(10, 2)
+  fecha               DateTime @default(now())
+  nota                String?  @db.NVarChar(255)
+  id_usuario_registra Int
+
+  Prestamo        Prestamos @relation(fields: [id_prestamo], references: [id_prestamo], onDelete: NoAction, onUpdate: NoAction)
+  UsuarioRegistra Usuarios  @relation("AbonoRegistra", fields: [id_usuario_registra], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model ProductoVariantes {
+  id_variante     Int      @id @default(autoincrement())
+  id_producto     Int
+  codigo_barras   String?  @unique @db.NVarChar(50)
+  nombre_variante String   @db.NVarChar(150)
+  precio_compra   Decimal  @default(0.00) @db.Decimal(10, 2)
+  precio_venta    Decimal  @default(0.00) @db.Decimal(10, 2)
+  precio_tecnico  Decimal? @default(0.00) @db.Decimal(10, 2)
+  eliminado       Boolean? @default(false)
+
+  Producto      Productos             @relation(fields: [id_producto], references: [id_producto], onDelete: NoAction, onUpdate: NoAction)
+  Inventarios   InventarioVariantes[]
+  DetallesVenta Detalles_Venta[]
+  Kardex        Kardex[]
+  Defectuosos         Inventario_Defectuoso[]
+  Traslados           Traslados_Detalle[]
+  Auditorias_Detalles Auditorias_Detalles[]
+}
+
+model InventarioVariantes {
+  id_inventario_variante Int @id @default(autoincrement())
+  id_variante            Int
+  IdTienda               Int
+  stock                  Int @default(0)
+  precio_compra          Decimal? @default(0.00) @db.Decimal(10, 2)
+  precio_venta           Decimal? @default(0.00) @db.Decimal(10, 2)
+  precio_tecnico         Decimal? @default(0.00) @db.Decimal(10, 2)
+
+  Variante ProductoVariantes @relation(fields: [id_variante], references: [id_variante], onDelete: NoAction, onUpdate: NoAction)
+  Tienda   Tiendas           @relation(fields: [IdTienda], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([id_variante, IdTienda])
+}
+
+model Inventario_Defectuoso {
+  id_defecto     Int      @id @default(autoincrement())
+  IdTienda       Int
+  id_producto    Int
+  id_variante    Int?
+  cantidad       Int
+  fecha_registro DateTime @default(now())
+  id_usuario     Int
+  motivo         String   @db.NVarChar(Max)
+  estado         String?  @default("Pendiente") @db.NVarChar(50)
+
+  Tienda   Tiendas   @relation(fields: [IdTienda], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+  Producto Productos @relation(fields: [id_producto], references: [id_producto], onDelete: NoAction, onUpdate: NoAction)
+  Variante ProductoVariantes? @relation(fields: [id_variante], references: [id_variante], onDelete: NoAction, onUpdate: NoAction)
+  Usuario  Usuarios  @relation(fields: [id_usuario], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model Traslados {
+  IdTraslado      Int      @id @default(autoincrement())
+  IdTiendaOrigen  Int
+  IdTiendaDestino Int
+  IdUsuarioEmisor Int
+  fecha_traslado  DateTime @default(now())
+  estado          String   @default("Completado") @db.NVarChar(50)
+  nota            String?  @db.NVarChar(500)
+
+  TiendaOrigen  Tiendas  @relation("TrasladosOrigen", fields: [IdTiendaOrigen], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+  TiendaDestino Tiendas  @relation("TrasladosDestino", fields: [IdTiendaDestino], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+  UsuarioEmisor Usuarios @relation("TrasladosUsuario", fields: [IdUsuarioEmisor], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+
+  Detalles Traslados_Detalle[]
+}
+
+model Traslados_Detalle {
+  IdDetalle   Int  @id @default(autoincrement())
+  IdTraslado  Int
+  id_producto Int?
+  id_variante Int?
+  id_pantalla Int?
+  cantidad    Int
+
+  Traslado         Traslados          @relation(fields: [IdTraslado], references: [IdTraslado], onDelete: Cascade, onUpdate: NoAction)
+  Producto         Productos?         @relation(fields: [id_producto], references: [id_producto], onDelete: NoAction, onUpdate: NoAction)
+  Variante         ProductoVariantes? @relation(fields: [id_variante], references: [id_variante], onDelete: NoAction, onUpdate: NoAction)
+  Pantalla_Knijico Pantallas_Knijico? @relation(fields: [id_pantalla], references: [id_pantalla], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model Correos_Autorizados {
+  id_correo          Int      @id @default(autoincrement())
+  nombre             String   @db.NVarChar(100)
+  email              String   @db.NVarChar(150)
+  recibe_cierre_caja Boolean  @default(true)
+  autoriza_otp       Boolean  @default(true)
+  activo             Boolean  @default(true)
+  fecha_creacion     DateTime @default(now())
+}
+
+model Modelos_Knijico {
+  id_modelo_base      Int                 @id @default(autoincrement())
+  nombre_oficial      String              @unique @db.NVarChar(150)
+  marca               String?             @db.NVarChar(50)
+  calidad             String?             @db.NVarChar(50)
+  stock_minimo_alerta Int                 @default(2)
+  activo              Boolean             @default(true)
+  fecha_creacion      DateTime            @default(now())
+
+  Pantallas           Pantallas_Knijico[]
+}
+
+model Cuentas_Clientes {
+  id_cuenta             Int       @id @default(autoincrement())
+  IdTienda              Int
+  id_cliente            Int?
+  nombre_titular        String    @db.NVarChar(150)
+  telefono_contacto     String?   @db.NVarChar(50)
+  plataforma            String    @db.NVarChar(50)
+  correo_usuario        String    @db.NVarChar(150)
+  password_cuenta       String    @db.NVarChar(150)
+  pin_desbloqueo        String?   @db.NVarChar(50)
+  telefono_recuperacion String?   @db.NVarChar(50)
+  correo_recuperacion   String?   @db.NVarChar(150)
+  modelo_dispositivo    String?   @db.NVarChar(100)
+  imei_serie            String?   @db.NVarChar(100)
+  notas                 String?   @db.NVarChar(Max)
+  fecha_creacion        DateTime? @default(now())
+  id_usuario_crea       Int?
+
+  Tienda      Tiendas   @relation(fields: [IdTienda], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+  Cliente     Clientes? @relation(fields: [id_cliente], references: [id_cliente], onDelete: NoAction, onUpdate: NoAction)
+  UsuarioCrea Usuarios? @relation("UsuarioCreaCuenta", fields: [id_usuario_crea], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model Auditorias_Lotes {
+  id_lote               Int       @id @default(autoincrement())
+  fecha                 DateTime  @default(now())
+  id_usuario            Int
+  id_tienda             Int
+  id_ubicacion          Int?
+  nombre_ubicacion      String?   @db.NVarChar(100)
+  estado                String    @default("Aplicada") @db.NVarChar(20)
+  total_articulos       Int       @default(0)
+  total_descuadres      Int       @default(0)
+  fecha_reversion       DateTime?
+  id_usuario_revierte   Int?
+  motivo_reversion      String?   @db.NVarChar(255)
+
+  Tienda          Tiendas               @relation(fields: [id_tienda], references: [IdTienda], onDelete: NoAction, onUpdate: NoAction)
+  Usuario         Usuarios              @relation("UsuarioAuditoria", fields: [id_usuario], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+  UsuarioRevierte Usuarios?             @relation("UsuarioReversion", fields: [id_usuario_revierte], references: [id_usuario], onDelete: NoAction, onUpdate: NoAction)
+  Detalles        Auditorias_Detalles[]
+}
+
+model Auditorias_Detalles {
+  id_detalle               Int      @id @default(autoincrement())
+  id_lote                  Int
+  id_producto              Int?
+  id_variante              Int?
+  nombre_producto          String   @db.NVarChar(200)
+  codigo_barras            String?  @db.NVarChar(100)
+  cantidad_esperada        Int
+  cantidad_fisica          Int
+  diferencia               Int
+  tipo_ajuste              String   @db.NVarChar(50)
+  id_ubicacion_origen      Int?
+  id_ubicacion_destino     Int?
+  nombre_ubicacion_destino String?  @db.NVarChar(100)
+
+  Lote      Auditorias_Lotes   @relation(fields: [id_lote], references: [id_lote], onDelete: Cascade, onUpdate: NoAction)
+  Producto  Productos?         @relation(fields: [id_producto], references: [id_producto], onDelete: NoAction, onUpdate: NoAction)
+  Variante  ProductoVariantes? @relation(fields: [id_variante], references: [id_variante], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model Escaneos_Moviles {
+  id                Int      @id @default(autoincrement())
+  session_id        String   @db.NVarChar(100)
+  codigo_barras     String   @db.NVarChar(150)
+  procesado         Boolean  @default(false)
+  estado_resultado  String?  @default("PENDIENTE") @db.NVarChar(30)
+  mensaje_resultado String?  @db.NVarChar(255)
+  fecha_creacion    DateTime @default(now())
+
+  @@index([session_id])
+}
+
+
